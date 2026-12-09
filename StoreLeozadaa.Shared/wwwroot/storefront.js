@@ -1,4 +1,5 @@
 const neonColors = ["#9a39f2", "#db43ed", "#b465ff", "#ff4fd8"];
+let trailColorIndex = 0;
 const audioTracks = [
     "_content/StoreLeozadaa.Shared/audio/soundtrack.mp3",
     "_content/StoreLeozadaa.Shared/audio/soundtrack2.mp3",
@@ -50,7 +51,6 @@ export function initialize(loader, language) {
     let animationFrame = 0;
     let pendingX = 0;
     let pendingY = 0;
-    let colorIndex = 0;
     const serviceVisuals = [...document.querySelectorAll(".product-visual")];
 
     document.addEventListener("pointermove", event => {
@@ -598,8 +598,8 @@ function drawStarfield(level, audioPlaying) {
 
 function createTrailLine(fromX, fromY, toX, toY, length) {
     const line = document.createElement("span");
-    const color = neonColors[colorIndex % neonColors.length];
-    colorIndex++;
+    const color = neonColors[trailColorIndex % neonColors.length];
+    trailColorIndex++;
     line.className = "neon-trail-line";
     line.setAttribute("aria-hidden", "true");
     line.style.left = `${fromX}px`;
