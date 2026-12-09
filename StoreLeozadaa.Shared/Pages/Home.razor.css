@@ -1074,40 +1074,83 @@
 }
 
 .contact-links {
-    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 12px;
 }
 
 .whatsapp-group {
+    position: relative;
     display: flex;
-    min-height: 104px;
+    min-height: 132px;
     align-items: center;
-    gap: 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-    transition: padding .2s ease, color .2s ease;
+    gap: 19px;
+    padding: 18px 20px;
+    overflow: hidden;
+    color: #f4eff8;
+    background: linear-gradient(110deg, rgba(33, 20, 42, .82), rgba(15, 13, 19, .9));
+    border: 1px solid rgba(198, 111, 255, .22);
+    box-shadow: inset 0 0 22px rgba(153, 43, 251, .04);
+    transition: transform .22s ease, color .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
 }
 
-.whatsapp-group:hover {
-    padding-right: 8px;
-    padding-left: 8px;
-    color: #e5b3ff;
+.whatsapp-group::before,
+.contact-row::before {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 91, 220, .16) 48%, transparent 76%);
+    content: "";
+    opacity: 0;
+    transform: translateX(-65%);
+    transition: opacity .2s ease, transform .55s ease;
+    pointer-events: none;
+}
+
+.storefront .whatsapp-group:hover,
+.storefront .whatsapp-group:focus-visible,
+.storefront .contact-row:hover,
+.storefront .contact-row:focus-visible {
+    color: #fff;
+    background: linear-gradient(110deg, rgba(81, 24, 87, .88), rgba(31, 16, 43, .96));
+    border-color: rgba(255, 102, 222, .9);
+    box-shadow: 0 0 8px rgba(255, 74, 213, .5), 0 0 28px rgba(194, 48, 225, .27), inset 0 0 24px rgba(255, 89, 217, .12);
+    transform: translateY(-3px) scale(1.015);
+}
+
+.storefront .whatsapp-group:hover::before,
+.storefront .whatsapp-group:focus-visible::before,
+.storefront .contact-row:hover::before,
+.storefront .contact-row:focus-visible::before {
+    opacity: 1;
+    transform: translateX(65%);
+}
+
+.storefront .whatsapp-group:focus-visible,
+.storefront .contact-row:focus-visible {
+    outline: 2px solid #ff71dc;
+    outline-offset: 3px;
 }
 
 .whatsapp-group img {
-    width: 76px;
-    height: 76px;
-    flex: 0 0 76px;
-    padding: 4px;
+    position: relative;
+    z-index: 1;
+    width: 88px;
+    height: 88px;
+    flex: 0 0 88px;
+    padding: 5px;
     background: white;
-    border: 1px solid rgba(198, 111, 255, .7);
+    border: 1px solid rgba(255, 125, 225, .76);
+    box-shadow: 0 0 18px rgba(226, 77, 237, .3);
     image-rendering: pixelated;
 }
 
 .whatsapp-group > span:nth-child(2) {
+    position: relative;
+    z-index: 1;
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
 }
 
 .whatsapp-group small, .whatsapp-group > span > span {
@@ -1118,7 +1161,7 @@
 }
 
 .whatsapp-group strong {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: .05em;
 }
@@ -1129,35 +1172,41 @@
 }
 
 .contact-row {
+    position: relative;
     display: flex;
-    min-height: 82px;
+    min-height: 94px;
     align-items: center;
-    gap: 17px;
-    border-bottom: 1px solid var(--line);
-    transition: padding .2s ease, color .2s ease;
-}
-
-.contact-row:hover {
-    padding: 0 8px;
-    color: #e5b3ff;
+    gap: 19px;
+    padding: 15px 20px;
+    overflow: hidden;
+    color: #f4eff8;
+    background: linear-gradient(110deg, rgba(33, 20, 42, .82), rgba(15, 13, 19, .9));
+    border: 1px solid rgba(198, 111, 255, .22);
+    box-shadow: inset 0 0 22px rgba(153, 43, 251, .04);
+    transition: transform .22s ease, color .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
 }
 
 .contact-icon {
+    position: relative;
+    z-index: 1;
     display: grid;
-    width: 39px;
-    height: 39px;
-    flex: 0 0 39px;
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
     place-items: center;
-    color: #dc92ff;
-    background: rgba(145, 53, 204, .1);
-    border: 1px solid rgba(173, 72, 232, .25);
-    font-size: 21px;
+    color: #ff9aeb;
+    background: rgba(190, 53, 177, .16);
+    border: 1px solid rgba(255, 113, 220, .4);
+    box-shadow: 0 0 16px rgba(219, 67, 237, .15);
+    font-size: 25px;
 }
 
 .contact-row > span:nth-child(2) {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 7px;
 }
 
 .contact-row small {
@@ -1168,15 +1217,26 @@
 }
 
 .contact-row strong {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: .03em;
 }
 
 .contact-arrow {
+    position: relative;
+    z-index: 1;
     margin-left: auto;
-    color: #bc51eb;
-    font-size: 18px;
+    color: #ff77de;
+    font-size: 21px;
+    transition: transform .22s ease, text-shadow .22s ease;
+}
+
+.contact-row:hover .contact-arrow,
+.contact-row:focus-visible .contact-arrow,
+.whatsapp-group:hover .contact-arrow,
+.whatsapp-group:focus-visible .contact-arrow {
+    text-shadow: 0 0 12px #ff71dc;
+    transform: translate(3px, -3px);
 }
 
 .site-footer {
@@ -1599,11 +1659,11 @@
     }
 
     .contact-row {
-        min-height: 74px;
+        min-height: 88px;
     }
 
     .contact-row strong {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .site-footer {
