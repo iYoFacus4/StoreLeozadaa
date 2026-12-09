@@ -1702,6 +1702,49 @@
 
 }
 
+@media (hover: none) and (pointer: coarse) {
+    .storefront .contact-row:active,
+    .storefront .whatsapp-group:active {
+        color: #fff;
+        background: linear-gradient(110deg, rgba(81, 24, 87, .92), rgba(31, 16, 43, .98));
+        border-color: rgba(255, 102, 222, .95);
+        box-shadow: 0 0 12px rgba(255, 74, 213, .6), 0 0 32px rgba(194, 48, 225, .34), inset 0 0 26px rgba(255, 89, 217, .16);
+        transform: scale(.985);
+    }
+
+    .storefront .contact-row:active::before,
+    .storefront .whatsapp-group:active::before {
+        opacity: 1;
+        animation: touch-card-sheen .48s ease-out;
+    }
+
+    .service-visual-link:active {
+        border-color: rgba(255, 102, 222, .95);
+        box-shadow: 0 0 24px rgba(219, 67, 237, .42), inset 0 0 25px rgba(255, 89, 217, .12);
+    }
+
+    .service-visual-link:active .device-orbit {
+        scale: 1.12;
+        filter: brightness(1.9) saturate(1.5);
+        animation-duration: .45s;
+    }
+
+    .service-visual-link:active .device-orbit::after {
+        scale: 1.5;
+        animation-duration: .55s;
+    }
+
+    .service-visual-link:active .device-icon {
+        box-shadow: 0 0 45px rgba(204, 68, 246, .8), inset 0 0 28px rgba(173, 65, 242, .55);
+        transform: scale(1.04);
+    }
+}
+
+@keyframes touch-card-sheen {
+    from { transform: translateX(-65%); }
+    to { transform: translateX(65%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .device-orbit {
         animation: none;
