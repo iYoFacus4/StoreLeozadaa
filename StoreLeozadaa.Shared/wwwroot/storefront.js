@@ -288,32 +288,40 @@ function startBassVisualization() {
 
     let smoothedLevel = 0;
     const update = () => {
+        bassAnimationFrame = 0;
         if (!audioAnalyser || !audioData || audioContext?.state !== "running" ||
             !analyzedAudio || analyzedAudio.paused || analyzedAudio.muted || currentVolume === 0) {
             stopBassVisualization();
             return;
         }
 
-        audioAnalyser.getByteFrequencyData(audioData);
-        const bassBins = Math.min(6, audioData.length);
-        let total = 0;
-        for (let i = 1; i < bassBins; i++) {
-            total += audioData[i];
+        try {
+            audioAnalyser.getByteFrequencyData(audioData);
+            const bassBins = Math.min(6, audioData.length);
+            let total = 0;
+            for (let i = 1; i < bassBins; i++) {
+                total += audioData[i];
+            }
+
+            const energy = total / Math.max(1, bassBins - 1) / 255;
+            smoothedLevel += (energy - smoothedLevel) * 0.28;
+            const now = performance.now();
+            if (energy > Math.max(0.16, smoothedLevel * 1.42) && now - lastBassHit > 170) {
+                bassPulse = Math.min(1.5, bassPulse + 0.95 + energy * 0.5);
+                lastBassHit = now;
+                triggerBassHit();
+                emitBassParticles(energy);
+            }
+
+            bassPulse *= 0.84;
+            const level = Math.min(1, Math.max(energy * 0.65, bassPulse));
+            updateBassGlow(level);
+        } catch (error) {
+            console.error("Audio-reactive visuals could not read the current audio frame.", error);
+            stopBassVisualization();
+            return;
         }
 
-        const energy = total / Math.max(1, bassBins - 1) / 255;
-        smoothedLevel += (energy - smoothedLevel) * 0.28;
-        const now = performance.now();
-        if (energy > Math.max(0.16, smoothedLevel * 1.42) && now - lastBassHit > 170) {
-            bassPulse = Math.min(1.5, bassPulse + 0.95 + energy * 0.5);
-            lastBassHit = now;
-            triggerBassHit();
-            emitBassParticles(energy);
-        }
-
-        bassPulse *= 0.84;
-        const level = Math.min(1, Math.max(energy * 0.65, bassPulse));
-        updateBassGlow(level);
         bassAnimationFrame = window.requestAnimationFrame(update);
     };
 
@@ -392,18 +400,63 @@ function initializeStarfield() {
         height: 0,
         centerX: 0,
         centerY: 0,
-        particles: []
+        particles: [],
+        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches
     };
 
     resizeBackgroundCanvas();
     backgroundEffect.particles = Array.from({ length: 54 }, () => createStar());
-    window.addEventListener("resize", resizeBackgroundCanvas, { passive: true });
+    window.addEventListener("resize", refreshStarfield, { passive: true });
+    window.addEventListener("pageshow", refreshStarfield, { passive: true });
+    document.addEventListener("visibilitychange", handleStarfieldVisibilityChange);
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reducedMotion) {
+    const audio = document.querySelector(".soundtrack-player audio");
+    if (audio) {
+        audio.addEventListener("play", handleAudioVisualStateChange);
+        audio.addEventListener("pause", handleAudioVisualStateChange);
+        audio.addEventListener("ended", handleAudioVisualStateChange);
+        audio.addEventListener("volumechange", handleAudioVisualStateChange);
+    }
+
+    if (!backgroundEffect.reducedMotion) {
         animateStarfield();
     } else {
-        drawStarfield(0);
+        drawStarfield(0, isAudioCurrentlyPlaying());
+    }
+}
+
+function refreshStarfield() {
+    if (!backgroundEffect) {
+        return;
+    }
+
+    resizeBackgroundCanvas();
+    lastBackgroundFrame = 0;
+    const level = Number.parseFloat(
+        document.querySelector(".collection")?.style.getPropertyValue("--bass-level") || "0"
+    );
+    drawStarfield(level, isAudioCurrentlyPlaying());
+    animateStarfield();
+}
+
+function handleStarfieldVisibilityChange() {
+    if (document.visibilityState !== "visible") {
+        return;
+    }
+
+    refreshStarfield();
+    if (audioContext && isAudioCurrentlyPlaying() && audioContext.state !== "running") {
+        audioContext.resume().then(startBassVisualization).catch(error => {
+            console.error("Could not resume audio analysis after returning to the page.", error);
+        });
+    }
+}
+
+function handleAudioVisualStateChange() {
+    updateBassGlow(0);
+    refreshStarfield();
+    if (isAudioCurrentlyPlaying()) {
+        startBassVisualization();
     }
 }
 
@@ -461,11 +514,22 @@ function emitBassParticles(energy) {
 }
 
 function animateStarfield() {
-    const draw = (timestamp) => {
-        if (!backgroundEffect) {
-            return;
-        }
+    if (!backgroundEffect || backgroundEffect.reducedMotion ||
+        document.visibilityState !== "visible" || backgroundEffectFrame) {
+        return;
+    }
 
+    backgroundEffectFrame = window.requestAnimationFrame(drawStarfieldFrame);
+}
+
+function drawStarfieldFrame(timestamp) {
+    backgroundEffectFrame = 0;
+    if (!backgroundEffect || backgroundEffect.reducedMotion ||
+        document.visibilityState !== "visible") {
+        return;
+    }
+
+    try {
         if (timestamp - lastBackgroundFrame >= 1000 / 30) {
             const level = Number.parseFloat(
                 document.querySelector(".collection")?.style.getPropertyValue("--bass-level") || "0"
@@ -473,12 +537,10 @@ function animateStarfield() {
             drawStarfield(level, isAudioCurrentlyPlaying());
             lastBackgroundFrame = timestamp;
         }
-
-        backgroundEffectFrame = window.requestAnimationFrame(draw);
-    };
-
-    if (!backgroundEffectFrame) {
-        backgroundEffectFrame = window.requestAnimationFrame(draw);
+    } catch (error) {
+        console.error("The background starfield frame could not be drawn.", error);
+    } finally {
+        animateStarfield();
     }
 }
 
