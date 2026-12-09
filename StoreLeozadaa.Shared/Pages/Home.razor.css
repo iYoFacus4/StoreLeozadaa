@@ -591,6 +591,17 @@
     min-width: 0;
 }
 
+.service-visual-link {
+    color: inherit;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.service-visual-link:focus-visible {
+    outline: 2px solid #d59bff;
+    outline-offset: 4px;
+}
+
 .product-visual {
     --pointer-energy: 0;
     position: relative;
@@ -603,16 +614,6 @@
     border: 1px solid rgba(190, 133, 225, calc(.08 + var(--bass-level) * .5));
     box-shadow: 0 0 calc(4px + var(--bass-level) * 24px) rgba(162, 68, 226, calc(var(--bass-level) * .48));
     transition: border-color .08s linear, box-shadow .08s linear;
-}
-
-.service-visual-link {
-    color: inherit;
-    text-decoration: none;
-}
-
-.service-visual-link:focus-visible {
-    outline: 2px solid #d59bff;
-    outline-offset: 4px;
 }
 
 .product-visual::before {
@@ -648,6 +649,12 @@
     pointer-events: none;
 }
 
+.service-visual-link:hover .device-orbit,
+.service-visual-link:focus-visible .device-orbit {
+    scale: 1.08;
+    filter: brightness(1.7) saturate(1.35);
+}
+
 .device-orbit::after {
     position: absolute;
     width: 7px;
@@ -661,6 +668,13 @@
     offset-rotate: 0deg;
     animation: orbit-dot-travel var(--orbit-speed) linear infinite;
     content: "";
+}
+
+.service-visual-link:hover .device-orbit::after,
+.service-visual-link:focus-visible .device-orbit::after {
+    animation: none;
+    offset-distance: var(--pointer-orbit-progress, 0%);
+    scale: 1.35;
 }
 
 @keyframes orbit-dot-travel {

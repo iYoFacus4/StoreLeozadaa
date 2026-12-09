@@ -90,12 +90,17 @@ export function initialize(loader, language) {
 function updateServicePointerResponse(visuals, pointerX, pointerY) {
     for (const visual of visuals) {
         const bounds = visual.getBoundingClientRect();
-        const distance = Math.hypot(
-            pointerX - (bounds.left + bounds.width / 2),
-            pointerY - (bounds.top + bounds.height / 2)
-        );
+        const centerX = bounds.left + bounds.width / 2;
+        const centerY = bounds.top + bounds.height / 2;
+        const deltaX = pointerX - centerX;
+        const deltaY = pointerY - centerY;
+        const distance = Math.hypot(deltaX, deltaY);
         const response = Math.max(0, 1 - distance / 280);
         visual.style.setProperty("--pointer-energy", response.toFixed(3));
+
+        const angle = Math.atan2(deltaY, deltaX) + Math.PI / 2;
+        const progress = ((angle + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
+        visual.style.setProperty("--pointer-orbit-progress", `${(progress * 100).toFixed(2)}%`);
     }
 }
 
