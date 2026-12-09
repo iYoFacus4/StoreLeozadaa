@@ -336,7 +336,7 @@ function updateBassGlow(level) {
         return;
     }
 
-    const audioPlaying = Boolean(analyzedAudio && !analyzedAudio.paused && !analyzedAudio.muted && currentVolume > 0);
+    const audioPlaying = isAudioCurrentlyPlaying();
     const bassLevel = audioPlaying ? Math.max(level, 0.12) : 0;
     collection.style.setProperty("--bass-level", bassLevel.toFixed(3));
     storefront.style.setProperty("--bass-level", bassLevel.toFixed(3));
@@ -344,6 +344,11 @@ function updateBassGlow(level) {
     storefront.style.setProperty("--glow-pulse-speed", `${(2.2 - bassLevel * 1.6).toFixed(2)}s`);
     collection.classList.toggle("audio-playing", audioPlaying);
     storefront.classList.toggle("audio-playing", audioPlaying);
+}
+
+function isAudioCurrentlyPlaying() {
+    const audio = analyzedAudio || document.querySelector(".soundtrack-player audio");
+    return Boolean(audio && !audio.paused && !audio.muted && currentVolume > 0);
 }
 
 function triggerBassHit() {
@@ -391,7 +396,7 @@ function initializeStarfield() {
     };
 
     resizeBackgroundCanvas();
-    backgroundEffect.particles = Array.from({ length: 42 }, () => createStar());
+    backgroundEffect.particles = Array.from({ length: 54 }, () => createStar());
     window.addEventListener("resize", resizeBackgroundCanvas, { passive: true });
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -430,7 +435,7 @@ function createStar(burst = false) {
         vy: Math.sin(angle),
         speed,
         radius: 0.5 + Math.random() * 1.2,
-        alpha: 0.35 + Math.random() * 0.65,
+        alpha: 0.45 + Math.random() * 0.55,
         burst
     };
 }
@@ -446,12 +451,12 @@ function emitBassParticles(energy) {
         return;
     }
 
-    const count = 4 + Math.round(energy * 6);
+    const count = 5 + Math.round(energy * 8);
     for (let i = 0; i < count; i++) {
         backgroundEffect.particles.push(createStar(true));
     }
-    if (backgroundEffect.particles.length > 70) {
-        backgroundEffect.particles.splice(0, backgroundEffect.particles.length - 70);
+    if (backgroundEffect.particles.length > 88) {
+        backgroundEffect.particles.splice(0, backgroundEffect.particles.length - 88);
     }
 }
 
@@ -465,7 +470,7 @@ function animateStarfield() {
             const level = Number.parseFloat(
                 document.querySelector(".collection")?.style.getPropertyValue("--bass-level") || "0"
             );
-            drawStarfield(level);
+            drawStarfield(level, isAudioCurrentlyPlaying());
             lastBackgroundFrame = timestamp;
         }
 
@@ -477,7 +482,7 @@ function animateStarfield() {
     }
 }
 
-function drawStarfield(level) {
+function drawStarfield(level, audioPlaying) {
     if (!backgroundEffect) {
         return;
     }
@@ -485,11 +490,16 @@ function drawStarfield(level) {
     const { context, width, height, particles } = backgroundEffect;
     context.clearRect(0, 0, width, height);
 
+    const targetCount = audioPlaying ? 66 : 54;
+    for (let i = particles.length; i < targetCount; i++) {
+        particles.push(createStar());
+    }
+
     for (let i = particles.length - 1; i >= 0; i--) {
         const particle = particles[i];
-        particle.speed = level > 0
-            ? Math.min(28, particle.speed + 0.002 + level * 0.12)
-            : Math.max(0.15, particle.speed * 0.94);
+        particle.speed = audioPlaying
+            ? Math.min(18, particle.speed + 0.04 + level * 0.18)
+            : Math.max(0.08, particle.speed * 0.94);
         particle.x += particle.vx * particle.speed;
         particle.y += particle.vy * particle.speed;
 
@@ -503,19 +513,23 @@ function drawStarfield(level) {
             continue;
         }
 
-        const tail = Math.min(34, particle.speed * (1.4 + level * 2.8));
+        const tail = audioPlaying
+            ? Math.min(48, particle.speed * (2 + level * 5))
+            : Math.min(12, particle.speed * 1.5);
         const tailX = particle.x - particle.vx * tail;
         const tailY = particle.y - particle.vy * tail;
         context.beginPath();
         context.moveTo(tailX, tailY);
         context.lineTo(particle.x, particle.y);
-        context.strokeStyle = `rgba(224, 185, 255, ${particle.alpha * (0.35 + level * 0.65)})`;
-        context.lineWidth = particle.radius * (0.7 + level * 1.8);
+        const trailOpacity = audioPlaying ? 0.7 + level * 0.3 : 0.1;
+        context.strokeStyle = `rgba(224, 185, 255, ${particle.alpha * trailOpacity})`;
+        context.lineWidth = particle.radius * (audioPlaying ? 0.9 + level * 1.8 : 0.65);
         context.stroke();
 
         context.beginPath();
-        context.fillStyle = `rgba(255, 255, 255, ${particle.alpha})`;
-        context.arc(particle.x, particle.y, particle.radius * (0.8 + level), 0, Math.PI * 2);
+        const starOpacity = particle.alpha * (audioPlaying ? 0.8 + level * 0.2 : 0.12);
+        context.fillStyle = `rgba(255, 255, 255, ${starOpacity})`;
+        context.arc(particle.x, particle.y, particle.radius * (audioPlaying ? 0.8 + level : 0.7), 0, Math.PI * 2);
         context.fill();
     }
 }
