@@ -3,7 +3,9 @@ const audioTracks = [
     "_content/StoreLeozadaa.Shared/audio/soundtrack.mp3",
     "_content/StoreLeozadaa.Shared/audio/soundtrack2.mp3",
     "_content/StoreLeozadaa.Shared/audio/soundtrack3.mp3",
-    "_content/StoreLeozadaa.Shared/audio/soundtrack4.mp3"
+    "_content/StoreLeozadaa.Shared/audio/soundtrack4.mp3",
+    "_content/StoreLeozadaa.Shared/audio/soundtrack5.mp3",
+    "_content/StoreLeozadaa.Shared/audio/soundtrack6.mp3"
 ];
 const pendingAutoplayRetries = new WeakSet();
 let audioContext;
