@@ -2,8 +2,10 @@ const neonColors = ["#9a39f2", "#db43ed", "#b465ff", "#ff4fd8"];
 const audioTracks = [
     "_content/StoreLeozadaa.Shared/audio/soundtrack.mp3",
     "_content/StoreLeozadaa.Shared/audio/soundtrack2.mp3",
-    "_content/StoreLeozadaa.Shared/audio/soundtrack3.mp3"
+    "_content/StoreLeozadaa.Shared/audio/soundtrack3.mp3",
+    "_content/StoreLeozadaa.Shared/audio/soundtrack4.mp3"
 ];
+const pendingAutoplayRetries = new WeakSet();
 let audioContext;
 let audioAnalyser;
 let audioGain;
@@ -115,10 +117,34 @@ export async function initializeAudio(audio, volume) {
         return true;
     } catch (error) {
         if (error.name === "NotAllowedError") {
+            retryAutoplayAfterInteraction(audio);
             return false;
         }
         throw error;
     }
+}
+
+function retryAutoplayAfterInteraction(audio) {
+    if (pendingAutoplayRetries.has(audio)) {
+        return;
+    }
+
+    pendingAutoplayRetries.add(audio);
+    const retry = event => {
+        if (!event.isTrusted || event.target instanceof Element && event.target.closest(".soundtrack-player")) {
+            return;
+        }
+
+        document.removeEventListener("pointerdown", retry, true);
+        document.removeEventListener("keydown", retry, true);
+        pendingAutoplayRetries.delete(audio);
+        initializeAudio(audio, currentVolume).catch(error => {
+            console.error("Could not start soundtrack after user interaction.", error);
+        });
+    };
+
+    document.addEventListener("pointerdown", retry, true);
+    document.addEventListener("keydown", retry, true);
 }
 
 export async function togglePlayback(audio) {

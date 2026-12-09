@@ -160,7 +160,7 @@
     </footer>
     <a class="floating-top" href="#inicio" aria-label="@Text("Volver arriba", "Back to top", "Voltar ao topo")" title="@Text("Volver arriba", "Back to top", "Voltar ao topo")"><span>↑</span><small>@Text("ARRIBA", "TOP", "TOPO")</small></a>
     <aside class="soundtrack-player" aria-label="@Text("Controles de música", "Music controls", "Controles de música")">
-        <audio @ref="_audio" src="_content/StoreLeozadaa.Shared/audio/soundtrack.mp3" @onended="AdvanceTrack" preload="metadata"></audio>
+        <audio @ref="_audio" src="_content/StoreLeozadaa.Shared/audio/soundtrack.mp3" @onplay="HandleAudioPlay" @onpause="HandleAudioPause" @onended="AdvanceTrack" preload="metadata"></audio>
         <span class="soundtrack-icon" aria-hidden="true">♫</span>
         <span class="soundtrack-label">@Text("SOUNDTRACK", "SOUNDTRACK", "TRILHA SONORA") <small>@TrackName(trackIndex)</small></span>
         <button class="soundtrack-button" @onclick="() => ChangeTrack(-1)" aria-label="@Text("Canción anterior", "Previous track", "Faixa anterior")" title="@Text("Anterior", "Previous", "Anterior")">
@@ -196,6 +196,7 @@
     private bool isMuted;
     private int trackIndex;
     private string volume = "0.55";
+    private const int TrackCount = 4;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -235,6 +236,10 @@
         }
     }
 
+    private void HandleAudioPlay() => isPlaying = true;
+
+    private void HandleAudioPause() => isPlaying = false;
+
     private async Task ToggleMute()
     {
         if (_module is not null)
@@ -245,7 +250,7 @@
 
     private async Task ChangeTrack(int direction)
     {
-        trackIndex = (trackIndex + direction + 3) % 3;
+        trackIndex = (trackIndex + direction + TrackCount) % TrackCount;
         if (_module is not null)
         {
             isPlaying = await _module.InvokeAsync<bool>("setAudioTrack", _audio, trackIndex, isPlaying);
@@ -267,7 +272,8 @@
     {
         0 => Text("TEMA 01", "TRACK 01", "FAIXA 01"),
         1 => Text("TEMA 02", "TRACK 02", "FAIXA 02"),
-        _ => Text("TEMA 03", "TRACK 03", "FAIXA 03")
+        2 => Text("TEMA 03", "TRACK 03", "FAIXA 03"),
+        _ => Text("TEMA 04", "TRACK 04", "FAIXA 04")
     };
 
     private static string WhatsAppUrl(string message) =>
