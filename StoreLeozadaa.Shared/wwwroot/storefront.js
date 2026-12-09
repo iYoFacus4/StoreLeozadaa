@@ -1,4 +1,9 @@
 const neonColors = ["#9a39f2", "#db43ed", "#b465ff", "#ff4fd8"];
+const audioTracks = [
+    "_content/StoreLeozadaa.Shared/audio/soundtrack.mp3",
+    "_content/StoreLeozadaa.Shared/audio/soundtrack2.mp3",
+    "_content/StoreLeozadaa.Shared/audio/soundtrack3.mp3"
+];
 let audioContext;
 let audioAnalyser;
 let audioGain;
@@ -94,6 +99,13 @@ export function setDocumentLanguage(language) {
     document.documentElement.lang = language === "pt" ? "pt-BR" : language;
 }
 
+export function selectRandomTrack(audio) {
+    const trackIndex = Math.floor(Math.random() * audioTracks.length);
+    audio.src = audioTracks[trackIndex];
+    audio.load();
+    return trackIndex;
+}
+
 export async function initializeAudio(audio, volume) {
     currentVolume = Math.min(1, Math.max(0, Number(volume)));
     audio.volume = currentVolume;
@@ -128,13 +140,7 @@ export async function togglePlayback(audio) {
 }
 
 export async function setAudioTrack(audio, trackIndex, wasPlaying) {
-    const tracks = [
-        "_content/StoreLeozadaa.Shared/audio/soundtrack.mp3",
-        "_content/StoreLeozadaa.Shared/audio/soundtrack2.mp3",
-        "_content/StoreLeozadaa.Shared/audio/soundtrack3.mp3"
-    ];
-
-    audio.src = tracks[trackIndex];
+    audio.src = audioTracks[trackIndex];
     audio.load();
 
     if (!wasPlaying) {

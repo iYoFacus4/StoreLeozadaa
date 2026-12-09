@@ -206,6 +206,7 @@
 
         _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StoreLeozadaa.Shared/storefront.js");
         await _module.InvokeVoidAsync("initialize", _loader, language);
+        trackIndex = await _module.InvokeAsync<int>("selectRandomTrack", _audio);
         isPlaying = await _module.InvokeAsync<bool>("initializeAudio", _audio, volume);
         StateHasChanged();
     }
