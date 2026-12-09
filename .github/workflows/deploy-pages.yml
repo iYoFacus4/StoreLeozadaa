@@ -29,11 +29,6 @@ jobs:
       - name: Publish static site
         run: dotnet publish StoreLeozadaa.Web/StoreLeozadaa.Web.csproj --configuration Release --output release
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: Prepare GitHub Pages files
         run: |
           python -c "from pathlib import Path; p=Path('release/wwwroot/index.html'); s=p.read_text(); p.write_text(s.replace('<base href=\"/\" />', '<base href=\"/StoreLeozadaa/\" />'))"
