@@ -1,0 +1,498 @@
+const neonColors = ["#9a39f2", "#db43ed", "#b465ff", "#ff4fd8"];
+let audioContext;
+let audioAnalyser;
+let audioGain;
+let audioData;
+let currentVolume = 0.55;
+let bassAnimationFrame = 0;
+let bassPulse = 0;
+let lastBassHit = 0;
+let analyzedAudio;
+let backgroundEffect;
+let backgroundEffectFrame = 0;
+let lastBackgroundFrame = 0;
+let lastParticleBurst = 0;
+let bassHitTimer = 0;
+
+export function initialize(loader, language) {
+    setDocumentLanguage(language);
+
+    if (loader) {
+        window.setTimeout(() => loader.classList.add("is-hidden"), 1050);
+    }
+
+    initializeStarfield();
+
+    if (window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) {
+        return;
+    }
+
+    if (document.querySelector(".neon-cursor")) {
+        return;
+    }
+
+    const cursor = document.createElement("div");
+    cursor.className = "neon-cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    document.body.append(cursor);
+
+    let lastX = null;
+    let lastY = null;
+    let animationFrame = 0;
+    let pendingX = 0;
+    let pendingY = 0;
+    let colorIndex = 0;
+    const serviceVisuals = [...document.querySelectorAll(".product-visual")];
+
+    document.addEventListener("pointermove", event => {
+        pendingX = event.clientX;
+        pendingY = event.clientY;
+        if (animationFrame) return;
+        animationFrame = window.requestAnimationFrame(() => {
+            cursor.style.setProperty("--cursor-x", `${pendingX}px`);
+            cursor.style.setProperty("--cursor-y", `${pendingY}px`);
+            cursor.classList.add("is-visible");
+            updateServicePointerResponse(serviceVisuals, pendingX, pendingY);
+            animationFrame = 0;
+
+            if (lastX !== null) {
+                const distance = Math.hypot(pendingX - lastX, pendingY - lastY);
+                if (distance > 12) {
+                    const color = createTrailLine(lastX, lastY, pendingX, pendingY, distance);
+                    cursor.style.setProperty("--cursor-color", color);
+                    lastX = pendingX;
+                    lastY = pendingY;
+                }
+            } else {
+                lastX = pendingX;
+                lastY = pendingY;
+            }
+        });
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => {
+        cursor.classList.remove("is-visible");
+        lastX = null;
+        lastY = null;
+        serviceVisuals.forEach(visual => visual.style.setProperty("--pointer-energy", "0"));
+    });
+}
+
+function updateServicePointerResponse(visuals, pointerX, pointerY) {
+    for (const visual of visuals) {
+        const bounds = visual.getBoundingClientRect();
+        const distance = Math.hypot(
+            pointerX - (bounds.left + bounds.width / 2),
+            pointerY - (bounds.top + bounds.height / 2)
+        );
+        const response = Math.max(0, 1 - distance / 280);
+        visual.style.setProperty("--pointer-energy", response.toFixed(3));
+    }
+}
+
+export function setDocumentLanguage(language) {
+    document.documentElement.lang = language === "pt" ? "pt-BR" : language;
+}
+
+export async function initializeAudio(audio, volume) {
+    currentVolume = Math.min(1, Math.max(0, Number(volume)));
+    audio.volume = currentVolume;
+    try {
+        await audio.play();
+        await enableAudioAnalysis(audio);
+        return true;
+    } catch (error) {
+        if (error.name === "NotAllowedError") {
+            return false;
+        }
+        throw error;
+    }
+}
+
+export async function togglePlayback(audio) {
+    if (!audio.paused) {
+        audio.pause();
+        return false;
+    }
+
+    try {
+        await audio.play();
+        await enableAudioAnalysis(audio);
+        return true;
+    } catch (error) {
+        if (error.name === "NotAllowedError") {
+            return false;
+        }
+        throw error;
+    }
+}
+
+export async function setAudioTrack(audio, trackIndex, wasPlaying) {
+    const tracks = [
+        "_content/StoreLeozadaa.Shared/audio/soundtrack.mp3",
+        "_content/StoreLeozadaa.Shared/audio/soundtrack2.mp3",
+        "_content/StoreLeozadaa.Shared/audio/soundtrack3.mp3"
+    ];
+
+    audio.src = tracks[trackIndex];
+    audio.load();
+
+    if (!wasPlaying) {
+        return false;
+    }
+
+    try {
+        await audio.play();
+        await enableAudioAnalysis(audio);
+        return true;
+    } catch (error) {
+        if (error.name === "NotAllowedError") {
+            return false;
+        }
+        throw error;
+    }
+}
+
+export function toggleMute(audio) {
+    audio.muted = !audio.muted;
+    if (audioGain) {
+        audioGain.gain.setTargetAtTime(
+            audio.muted ? 0 : currentVolume,
+            audioContext.currentTime,
+            0.04
+        );
+    }
+    if (audio.muted) {
+        stopBassVisualization();
+    } else {
+        startBassVisualization();
+    }
+    return audio.muted;
+}
+
+export function setVolume(audio, volume) {
+    currentVolume = Math.min(1, Math.max(0, Number(volume)));
+    if (audioGain) {
+        audioGain.gain.setTargetAtTime(
+            audio.muted ? 0 : currentVolume,
+            audioContext.currentTime,
+            0.04
+        );
+    } else {
+        audio.volume = currentVolume;
+    }
+    if (currentVolume === 0) {
+        stopBassVisualization();
+    } else if (!audio.muted) {
+        startBassVisualization();
+    }
+}
+
+async function enableAudioAnalysis(audio) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+    }
+
+    const AudioContextType = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextType) {
+        return;
+    }
+
+    if (!audioContext) {
+        audioContext = new AudioContextType();
+    }
+
+    if (audioContext.state !== "running") {
+        try {
+            await audioContext.resume();
+        } catch (error) {
+            if (error.name === "NotAllowedError" || error.name === "InvalidStateError") {
+                return;
+            }
+            throw error;
+        }
+    }
+
+    if (audioContext.state !== "running") {
+        return;
+    }
+
+    if (!audioAnalyser) {
+        const source = audioContext.createMediaElementSource(audio);
+        audioAnalyser = audioContext.createAnalyser();
+        audioGain = audioContext.createGain();
+        audioAnalyser.fftSize = 1024;
+        audioAnalyser.smoothingTimeConstant = 0.78;
+        audioData = new Uint8Array(audioAnalyser.frequencyBinCount);
+        source.connect(audioAnalyser);
+        audioAnalyser.connect(audioGain);
+        audioGain.connect(audioContext.destination);
+        audio.volume = 1;
+        analyzedAudio = audio;
+        audio.addEventListener("pause", stopBassVisualization);
+        audio.addEventListener("ended", stopBassVisualization);
+    }
+
+    audioGain.gain.setTargetAtTime(
+        audio.muted ? 0 : currentVolume,
+        audioContext.currentTime,
+        0.04
+    );
+    startBassVisualization();
+}
+
+function startBassVisualization() {
+    if (!audioAnalyser || bassAnimationFrame || !audioData ||
+        !analyzedAudio || analyzedAudio.paused || analyzedAudio.muted || currentVolume === 0) {
+        return;
+    }
+
+    let smoothedLevel = 0;
+    const update = () => {
+        if (!audioAnalyser || !audioData || audioContext?.state !== "running" ||
+            !analyzedAudio || analyzedAudio.paused || analyzedAudio.muted || currentVolume === 0) {
+            stopBassVisualization();
+            return;
+        }
+
+        audioAnalyser.getByteFrequencyData(audioData);
+        const bassBins = Math.min(6, audioData.length);
+        let total = 0;
+        for (let i = 1; i < bassBins; i++) {
+            total += audioData[i];
+        }
+
+        const energy = total / Math.max(1, bassBins - 1) / 255;
+        smoothedLevel += (energy - smoothedLevel) * 0.28;
+        const now = performance.now();
+        if (energy > Math.max(0.16, smoothedLevel * 1.42) && now - lastBassHit > 170) {
+            bassPulse = Math.min(1.5, bassPulse + 0.95 + energy * 0.5);
+            lastBassHit = now;
+            triggerBassHit();
+            emitBassParticles(energy);
+        }
+
+        bassPulse *= 0.84;
+        const level = Math.min(1, Math.max(energy * 0.65, bassPulse));
+        updateBassGlow(level);
+        bassAnimationFrame = window.requestAnimationFrame(update);
+    };
+
+    bassAnimationFrame = window.requestAnimationFrame(update);
+}
+
+function stopBassVisualization() {
+    if (bassAnimationFrame) {
+        window.cancelAnimationFrame(bassAnimationFrame);
+        bassAnimationFrame = 0;
+    }
+    bassPulse = 0;
+    updateBassGlow(0);
+}
+
+function updateBassGlow(level) {
+    const collection = document.querySelector(".collection");
+    const storefront = document.querySelector(".storefront");
+    if (!collection || !storefront) {
+        return;
+    }
+
+    const audioPlaying = Boolean(analyzedAudio && !analyzedAudio.paused && !analyzedAudio.muted && currentVolume > 0);
+    const bassLevel = audioPlaying ? Math.max(level, 0.12) : 0;
+    collection.style.setProperty("--bass-level", bassLevel.toFixed(3));
+    storefront.style.setProperty("--bass-level", bassLevel.toFixed(3));
+    storefront.style.setProperty("--orbit-speed", `${(3.2 - bassLevel * 2.3).toFixed(2)}s`);
+    storefront.style.setProperty("--glow-pulse-speed", `${(2.2 - bassLevel * 1.6).toFixed(2)}s`);
+    collection.classList.toggle("audio-playing", audioPlaying);
+    storefront.classList.toggle("audio-playing", audioPlaying);
+}
+
+function triggerBassHit() {
+    const collection = document.querySelector(".collection");
+    if (!collection) {
+        return;
+    }
+
+    collection.classList.remove("bass-hit");
+    void collection.offsetWidth;
+    collection.classList.add("bass-hit");
+    window.clearTimeout(bassHitTimer);
+    bassHitTimer = window.setTimeout(() => collection.classList.remove("bass-hit"), 190);
+}
+
+function initializeStarfield() {
+    if (backgroundEffect) {
+        return;
+    }
+
+    const storefront = document.querySelector(".storefront");
+    if (!storefront) {
+        return;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "starfield-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    storefront.prepend(canvas);
+
+    const context = canvas.getContext("2d");
+    if (!context) {
+        canvas.remove();
+        return;
+    }
+
+    backgroundEffect = {
+        canvas,
+        context,
+        width: 0,
+        height: 0,
+        centerX: 0,
+        centerY: 0,
+        particles: []
+    };
+
+    resizeBackgroundCanvas();
+    backgroundEffect.particles = Array.from({ length: 42 }, () => createStar());
+    window.addEventListener("resize", resizeBackgroundCanvas, { passive: true });
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion) {
+        animateStarfield();
+    } else {
+        drawStarfield(0);
+    }
+}
+
+function resizeBackgroundCanvas() {
+    if (!backgroundEffect) {
+        return;
+    }
+
+    const { canvas, context } = backgroundEffect;
+    const scale = Math.min(window.devicePixelRatio || 1, 1);
+    backgroundEffect.width = window.innerWidth;
+    backgroundEffect.height = window.innerHeight;
+    backgroundEffect.centerX = window.innerWidth / 2;
+    backgroundEffect.centerY = window.innerHeight / 2;
+    canvas.width = Math.round(window.innerWidth * scale);
+    canvas.height = Math.round(window.innerHeight * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+}
+
+function createStar(burst = false) {
+    const { width, height, centerX, centerY } = backgroundEffect;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = burst ? 2 + Math.random() * 5 : 0.15 + Math.random() * 0.8;
+
+    return {
+        x: burst ? centerX : Math.random() * width,
+        y: burst ? centerY : Math.random() * height,
+        vx: Math.cos(angle),
+        vy: Math.sin(angle),
+        speed,
+        radius: 0.5 + Math.random() * 1.2,
+        alpha: 0.35 + Math.random() * 0.65,
+        burst
+    };
+}
+
+function emitBassParticles(energy) {
+    const now = performance.now();
+    if (now - lastParticleBurst < 220) {
+        return;
+    }
+
+    lastParticleBurst = now;
+    if (!backgroundEffect) {
+        return;
+    }
+
+    const count = 4 + Math.round(energy * 6);
+    for (let i = 0; i < count; i++) {
+        backgroundEffect.particles.push(createStar(true));
+    }
+    if (backgroundEffect.particles.length > 70) {
+        backgroundEffect.particles.splice(0, backgroundEffect.particles.length - 70);
+    }
+}
+
+function animateStarfield() {
+    const draw = (timestamp) => {
+        if (!backgroundEffect) {
+            return;
+        }
+
+        if (timestamp - lastBackgroundFrame >= 1000 / 30) {
+            const level = Number.parseFloat(
+                document.querySelector(".collection")?.style.getPropertyValue("--bass-level") || "0"
+            );
+            drawStarfield(level);
+            lastBackgroundFrame = timestamp;
+        }
+
+        backgroundEffectFrame = window.requestAnimationFrame(draw);
+    };
+
+    if (!backgroundEffectFrame) {
+        backgroundEffectFrame = window.requestAnimationFrame(draw);
+    }
+}
+
+function drawStarfield(level) {
+    if (!backgroundEffect) {
+        return;
+    }
+
+    const { context, width, height, particles } = backgroundEffect;
+    context.clearRect(0, 0, width, height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const particle = particles[i];
+        particle.speed = level > 0
+            ? Math.min(28, particle.speed + 0.002 + level * 0.12)
+            : Math.max(0.15, particle.speed * 0.94);
+        particle.x += particle.vx * particle.speed;
+        particle.y += particle.vy * particle.speed;
+
+        if (particle.x < -10 || particle.x > width + 10 ||
+            particle.y < -10 || particle.y > height + 10) {
+            if (particle.burst) {
+                particles.splice(i, 1);
+                continue;
+            }
+            particles[i] = createStar();
+            continue;
+        }
+
+        const tail = Math.min(34, particle.speed * (1.4 + level * 2.8));
+        const tailX = particle.x - particle.vx * tail;
+        const tailY = particle.y - particle.vy * tail;
+        context.beginPath();
+        context.moveTo(tailX, tailY);
+        context.lineTo(particle.x, particle.y);
+        context.strokeStyle = `rgba(224, 185, 255, ${particle.alpha * (0.35 + level * 0.65)})`;
+        context.lineWidth = particle.radius * (0.7 + level * 1.8);
+        context.stroke();
+
+        context.beginPath();
+        context.fillStyle = `rgba(255, 255, 255, ${particle.alpha})`;
+        context.arc(particle.x, particle.y, particle.radius * (0.8 + level), 0, Math.PI * 2);
+        context.fill();
+    }
+}
+
+function createTrailLine(fromX, fromY, toX, toY, length) {
+    const line = document.createElement("span");
+    const color = neonColors[colorIndex % neonColors.length];
+    colorIndex++;
+    line.className = "neon-trail-line";
+    line.setAttribute("aria-hidden", "true");
+    line.style.left = `${fromX}px`;
+    line.style.top = `${fromY}px`;
+    line.style.width = `${length}px`;
+    line.style.setProperty("--line-angle", `${Math.atan2(toY - fromY, toX - fromX)}rad`);
+    line.style.setProperty("--line-color", color);
+    document.body.append(line);
+    window.setTimeout(() => line.remove(), 420);
+    return color;
+}

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="StoreLeozadaa.Shared/StoreLeozadaa.Shared.csproj" />
+  <Project Path="StoreLeozadaa.Web/StoreLeozadaa.Web.csproj" />
+  <Project Path="StoreLeozadaa/StoreLeozadaa.csproj" />
+</Solution>
