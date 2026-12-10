@@ -1261,14 +1261,13 @@
     right: 24px;
     bottom: 24px;
     display: flex;
-    width: min(310px, calc(100vw - 48px));
-    flex-direction: column;
-    gap: 9px;
-    padding: 12px 15px;
+    align-items: center;
+    gap: 13px;
+    padding: 7px 11px;
     color: #eee5f5;
     background: rgba(18, 12, 25, .94);
     border: 1px solid rgba(173, 90, 227, .58);
-    box-shadow: 0 0 24px rgba(111, 38, 158, .32), inset 0 0 18px rgba(173, 90, 227, .08);
+    box-shadow: 0 0 18px rgba(111, 38, 158, .28), inset 0 0 14px rgba(173, 90, 227, .08);
     backdrop-filter: blur(9px);
     animation: visitor-panel-enter .45s cubic-bezier(.2, .8, .2, 1) both;
 }
@@ -1278,13 +1277,7 @@
 }
 
 .visitor-metrics-heading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #d7b4f2;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: .16em;
+    display: none;
 }
 
 .visitor-live-indicator {
@@ -1299,23 +1292,25 @@
 .visitor-metric {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
 }
 
 .visitor-metric strong {
     color: #fff;
-    font-size: 13px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 0 10px rgba(196, 91, 255, .7);
 }
 
-.visitor-metric span,
-.visitor-metrics-note {
+.visitor-metric span {
     color: #94899d;
-    font-size: 7px;
+    font-size: 8px;
     font-weight: 700;
     letter-spacing: .05em;
+}
+
+.visitor-metrics-note {
+    display: none;
 }
 
 .visitor-online strong {
@@ -1364,7 +1359,7 @@
     position: fixed;
     z-index: 20;
     right: 24px;
-    bottom: 160px;
+    bottom: 76px;
     display: flex;
     min-width: 48px;
     min-height: 48px;
@@ -1762,14 +1757,14 @@
 
     .visitor-metrics {
         right: 15px;
-        bottom: 70px;
-        width: min(290px, calc(100vw - 30px));
-        padding: 11px 13px;
+        bottom: 15px;
+        gap: 10px;
+        padding: 7px 9px;
     }
 
     .floating-top {
         right: 15px;
-        bottom: 210px;
+        bottom: 68px;
         min-width: 44px;
         min-height: 44px;
         padding: 0 11px;
