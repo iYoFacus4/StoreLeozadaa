@@ -32,6 +32,7 @@ export function initialize(loader, language) {
     }
 
     initializeStarfield();
+    initializeVisitorMetrics();
 
     if (window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) {
         return;
@@ -84,6 +85,84 @@ export function initialize(loader, language) {
         lastX = null;
         lastY = null;
         serviceVisuals.forEach(visual => visual.style.setProperty("--pointer-energy", "0"));
+    });
+}
+
+function initializeVisitorMetrics() {
+    const panel = document.getElementById("visitor-metrics");
+    const endpoint = window.leozadaaMetricsEndpoint;
+    if (!panel || !endpoint) {
+        return;
+    }
+
+    let apiBase;
+    try {
+        apiBase = new URL(endpoint);
+        if (apiBase.protocol !== "https:") {
+            throw new Error("The visitor metrics endpoint must use HTTPS.");
+        }
+    } catch (error) {
+        console.error("Visitor metrics endpoint is invalid.", error);
+        return;
+    }
+
+    let sessionId;
+    try {
+        sessionId = window.localStorage.getItem("leozadaa-metrics-session");
+        if (!sessionId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId)) {
+            sessionId = crypto.randomUUID();
+            window.localStorage.setItem("leozadaa-metrics-session", sessionId);
+        }
+    } catch (error) {
+        console.warn("Visitor session storage is unavailable; active tabs may be counted separately.", error);
+        sessionId = crypto.randomUUID();
+    }
+
+    const totalElement = document.getElementById("visitor-total");
+    const onlineElement = document.getElementById("visitor-online");
+    if (!totalElement || !onlineElement) {
+        console.error("Visitor metrics display elements are missing.");
+        return;
+    }
+
+    panel.hidden = false;
+    let visitRegistered = false;
+    const sendHeartbeat = async () => {
+        if (document.hidden) {
+            return;
+        }
+
+        try {
+            const response = await fetch(new URL(`/api/${visitRegistered ? "heartbeat" : "visit"}`, apiBase), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ sessionId })
+            });
+            if (!response.ok) {
+                throw new Error(`Visitor metrics request failed with status ${response.status}.`);
+            }
+
+            const data = await response.json();
+            if (!Number.isSafeInteger(data.totalVisits) || !Number.isSafeInteger(data.onlineNow)) {
+                throw new Error("Visitor metrics response has an invalid shape.");
+            }
+
+            totalElement.textContent = new Intl.NumberFormat().format(data.totalVisits);
+            onlineElement.textContent = new Intl.NumberFormat().format(data.onlineNow);
+            visitRegistered = true;
+        } catch (error) {
+            totalElement.textContent = "—";
+            onlineElement.textContent = "—";
+            console.error("Could not update visitor metrics.", error);
+        }
+    };
+
+    sendHeartbeat();
+    window.setInterval(() => sendHeartbeat(), 25000);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+            sendHeartbeat();
+        }
     });
 }
 

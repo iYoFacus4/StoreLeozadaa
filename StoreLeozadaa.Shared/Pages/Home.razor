@@ -149,6 +149,11 @@
                     <span><small>WHATSAPP</small><strong>@Text("UNITE AL GRUPO", "JOIN THE GROUP", "ENTRE NO GRUPO")</strong><span>@Text("Escaneá el QR o abrí el enlace", "Scan the QR or open the link", "Escaneie o QR ou abra o link")</span></span>
                     <span class="contact-arrow">↗</span>
                 </a>
+                <a class="store-qr-card" href="_content/StoreLeozadaa.Shared/images/leozadaa-store-qr.svg" download="leozadaa-store-qr.svg">
+                    <img src="_content/StoreLeozadaa.Shared/images/leozadaa-store-qr.svg" alt="@Text("Código QR para visitar Leozadaa Store", "QR code to visit Leozadaa Store", "Código QR para visitar a Leozadaa Store")" />
+                    <span><small>LEOZADAA STORE</small><strong>@Text("ESCANEÁ Y VISITÁ LA TIENDA", "SCAN TO VISIT THE STORE", "ESCANEIE E VISITE A LOJA")</strong><span>@Text("Tocá para descargar el QR", "Tap to download the QR code", "Toque para baixar o QR code")</span></span>
+                    <span class="contact-arrow" aria-hidden="true">↓</span>
+                </a>
             </div>
         </section>
     </main>
@@ -156,6 +161,17 @@
     <footer class="site-footer">
         <a class="footer-brand" href="#inicio">LEOZADAA <span>STORE</span></a>
         <span>© 2026 LEOZADAA STORE — @Text("HECHO PARA DESTACAR.", "MADE TO STAND OUT.", "FEITO PARA SE DESTACAR.")</span>
+        <div class="visitor-metrics" id="visitor-metrics" hidden aria-live="polite">
+            <div class="visitor-metric">
+                <strong id="visitor-total">—</strong>
+                <span>@Text("VISITAS ÚNICAS", "UNIQUE VISITS", "VISITAS ÚNICAS")</span>
+            </div>
+            <div class="visitor-metric visitor-online">
+                <strong id="visitor-online">—</strong>
+                <span>@Text("EN LÍNEA", "ONLINE", "ONLINE")</span>
+            </div>
+            <span class="visitor-metrics-note">@Text("Navegadores activos 75 s · IP hasheada", "Browsers active 75s · hashed IP", "Navegadores ativos 75 s · IP hasheada")</span>
+        </div>
         <a href="#inicio" class="back-top">@Text("VOLVER ARRIBA", "BACK TO TOP", "VOLTAR AO TOPO") ↑</a>
     </footer>
     <a class="floating-top" href="#inicio" aria-label="@Text("Volver arriba", "Back to top", "Voltar ao topo")" title="@Text("Volver arriba", "Back to top", "Voltar ao topo")"><span>↑</span><small>@Text("ARRIBA", "TOP", "TOPO")</small></a>

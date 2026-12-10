@@ -1,0 +1,22 @@
+{
+  "name": "leozadaa-store-metrics",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-10",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "METRICS",
+        "class_name": "Metrics"
+      }
+    ]
+  },
+  "exports": {
+    "Metrics": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "observability": {
+    "enabled": true
+  }
+}
