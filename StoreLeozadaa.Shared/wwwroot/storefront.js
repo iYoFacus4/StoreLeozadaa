@@ -125,7 +125,6 @@ function initializeVisitorMetrics() {
         return;
     }
 
-    panel.hidden = false;
     let visitRegistered = false;
     const sendHeartbeat = async () => {
         if (document.hidden) {
