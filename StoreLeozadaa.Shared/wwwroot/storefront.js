@@ -147,8 +147,8 @@ function initializeVisitorMetrics() {
                 throw new Error("Visitor metrics response has an invalid shape.");
             }
 
-            totalElement.textContent = new Intl.NumberFormat().format(data.totalVisits);
-            onlineElement.textContent = new Intl.NumberFormat().format(data.onlineNow);
+            updateMetricValue(totalElement, data.totalVisits);
+            updateMetricValue(onlineElement, data.onlineNow);
             visitRegistered = true;
         } catch (error) {
             totalElement.textContent = "—";
@@ -164,6 +164,18 @@ function initializeVisitorMetrics() {
             sendHeartbeat();
         }
     });
+}
+
+function updateMetricValue(element, value) {
+    const formattedValue = new Intl.NumberFormat().format(value);
+    if (element.textContent === formattedValue) {
+        return;
+    }
+
+    element.textContent = formattedValue;
+    element.classList.remove("visitor-metric-value-updated");
+    void element.offsetWidth;
+    element.classList.add("visitor-metric-value-updated");
 }
 
 function updateServicePointerResponse(visuals, pointerX, pointerY) {
