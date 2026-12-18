@@ -25,7 +25,7 @@ let lastParticleBurst = 0;
 let bassHitTimer = 0;
 
 export async function getExchangeRates() {
-    const cacheKey = "leozadaa-exchange-rates-ars-v1";
+    const cacheKey = "leozadaa-exchange-rates-ars-v2";
     const cacheDuration = 24 * 60 * 60 * 1000;
     let cached = null;
 
@@ -39,28 +39,35 @@ export async function getExchangeRates() {
         return { ...cached, isStale: false };
     }
 
-    try {
-        const response = await fetch("https://open.er-api.com/v6/latest/ARS", { signal: AbortSignal.timeout(8000) });
-        if (!response.ok) throw new Error("Exchange rate request failed");
-        const data = await response.json();
-        if (data.result !== "success" || data.base_code !== "ARS" || !data.rates) {
-            throw new Error("Exchange rate response was invalid");
-        }
+    const rateSources = [
+        "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/ars.min.json",
+        "https://latest.currency-api.pages.dev/v1/currencies/ars.min.json"
+    ];
 
-        const snapshot = {
-            rates: data.rates,
-            lastUpdatedUtc: data.time_last_update_utc,
-            fetchedAt: Date.now()
-        };
+    for (const source of rateSources) {
         try {
-            window.localStorage.setItem(cacheKey, JSON.stringify(snapshot));
+            const response = await fetch(source, { signal: AbortSignal.timeout(8000) });
+            if (!response.ok) continue;
+            const data = await response.json();
+            const arsRates = data.ars;
+            if (!arsRates || typeof arsRates.usd !== "number" || typeof arsRates.brl !== "number") continue;
+
+            const snapshot = {
+                rates: Object.fromEntries(Object.entries(arsRates).map(([code, rate]) => [code.toUpperCase(), rate])),
+                fetchedAt: Date.now()
+            };
+            try {
+                window.localStorage.setItem(cacheKey, JSON.stringify(snapshot));
+            } catch {
+                // Keep the live rates for this session when browser storage is unavailable.
+            }
+            return snapshot;
         } catch {
-            // Keep the live rates for this session when browser storage is unavailable.
+            // Try the backup CDN before falling back to the last saved rates.
         }
-        return { ...snapshot, isStale: false };
-    } catch {
-        return cached?.rates ? { ...cached, isStale: true } : null;
     }
+
+    return cached?.rates ? cached : null;
 }
 
 export function initialize(loader, language) {

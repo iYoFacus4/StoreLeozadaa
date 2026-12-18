@@ -146,7 +146,6 @@
                         <strong>@(GetConvertedAmount() is decimal converted ? $"{selectedCurrency} {FormatCurrency(converted)}" : ratesLoaded ? Text("Cotización no disponible", "Rate unavailable", "Cotação indisponível") : Text("Cargando cotización…", "Loading exchange rate…", "Carregando cotação…"))</strong>
                     </div>
                 </div>
-                <p class="price-calculator-note">@RateDescription <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a></p>
             </section>
         </section>
 
@@ -252,8 +251,6 @@
     private string selectedCurrency = "USD";
     private decimal amountArs = 7500m;
     private Dictionary<string, decimal> exchangeRates = new(StringComparer.OrdinalIgnoreCase);
-    private string? rateLastUpdatedUtc;
-    private bool ratesAreStale;
     private bool ratesLoaded;
     private ElementReference _loader;
     private ElementReference _audio;
@@ -285,8 +282,6 @@
                     System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, decimal>>(rateValues.GetRawText()) is { } loadedRates)
                 {
                     exchangeRates = loadedRates;
-                    rateLastUpdatedUtc = snapshot.TryGetProperty("lastUpdatedUtc", out var updated) ? updated.GetString() : null;
-                    ratesAreStale = snapshot.TryGetProperty("isStale", out var stale) && stale.GetBoolean();
                 }
             }
             ratesLoaded = true;
@@ -308,25 +303,6 @@
         return language == "en"
             ? formatted
             : formatted.Replace(",", "\u0000").Replace(".", ",").Replace("\u0000", ".");
-    }
-
-    private string RateDescription
-    {
-        get
-        {
-            if (string.IsNullOrWhiteSpace(rateLastUpdatedUtc))
-            {
-                return Text("Cotización referencial; se actualiza a diario.", "Indicative rate; updated daily.", "Cotação de referência; atualizada diariamente.");
-            }
-
-            var updatedText = DateTimeOffset.TryParse(rateLastUpdatedUtc, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var updated)
-                ? updated.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
-                : rateLastUpdatedUtc;
-            var freshness = ratesAreStale
-                ? Text(" (última cotización guardada)", " (last saved rate)", " (última cotação salva)")
-                : string.Empty;
-            return $"{Text("Cotización de referencia actualizada", "Reference rate updated", "Cotação de referência atualizada")}: {updatedText}{freshness}. {Text("Conversión orientativa, sin impuestos ni cargos locales.", "Estimate only; local taxes and fees are not included.", "Estimativa; não inclui impostos nem taxas locais.")}";
-        }
     }
 
     private sealed record CurrencyOption(string Code, string SpanishName, string EnglishName, string PortugueseName);

@@ -1862,8 +1862,7 @@
     text-transform: uppercase;
 }
 
-.price-calculator-copy > p:last-child,
-.price-calculator-note {
+.price-calculator-copy > p:last-child {
     margin: 0;
     color: #aaa1b2;
     font-size: 12px;
@@ -1951,17 +1950,6 @@
     font-size: 21px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-}
-
-.price-calculator-note {
-    grid-column: 1 / -1;
-    font-size: 10px;
-}
-
-.price-calculator-note a {
-    color: #d58af3;
-    text-decoration: underline;
-    text-underline-offset: 2px;
 }
 
 @media (max-width: 760px) {
