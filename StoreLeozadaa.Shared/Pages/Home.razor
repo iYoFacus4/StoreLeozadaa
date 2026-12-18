@@ -67,7 +67,7 @@
                     <p class="section-label"><span>01</span> — @Text("SERVICIOS DE OPTIMIZACIÓN", "OPTIMIZATION SERVICES", "SERVIÇOS DE OTIMIZAÇÃO")</p>
                     <h2>@Text("ELEGÍ TU PLAN", "CHOOSE YOUR PLAN", "ESCOLHA SEU PLANO")</h2>
                 </div>
-                <p class="section-intro">@Text("Soluciones para PC y móviles. Consultá por el servicio ideal para tu equipo.", "Solutions for PCs and phones. Ask us which service is right for your device.", "Soluções para PCs e celulares. Consulte qual serviço é ideal para seu dispositivo.")</p>
+                <p class="section-intro">@Text("Soluciones para PC y móviles. Consultá por el servicio ideal para tu equipo. Los precios publicados están en pesos argentinos (ARS).", "Solutions for PCs and phones. Ask us which service is right for your device. Published prices are in Argentine pesos (ARS).", "Soluções para PCs e celulares. Consulte qual serviço é ideal para seu dispositivo. Os preços publicados estão em pesos argentinos (ARS).")</p>
             </div>
             <div class="product-grid">
                 <article class="product-card">
@@ -87,7 +87,7 @@
                         <div class="device-icon phone-icon" aria-hidden="true"><span>✦</span><i></i></div>
                         <span class="visual-caption">ANDROID / 01</span>
                     </a>
-                    <div class="product-info"><div><h3>OPTI CLEAN MÓVIL</h3><p>@Text("SERVICIO PARA CELULAR", "PHONE SERVICE", "SERVIÇO PARA CELULAR")</p></div><span class="product-price service-price">$7.500</span></div>
+                    <div class="product-info"><div><h3>OPTI CLEAN MÓVIL</h3><p>@Text("SERVICIO PARA CELULAR", "PHONE SERVICE", "SERVIÇO PARA CELULAR")</p></div><span class="product-price service-price">$7.500 <small>ARS</small></span></div>
                     <a class="service-cta" href='@ServiceWhatsAppUrl("Opti Clean Móvil", "Opti Clean Mobile", "Opti Clean Celular")' target="_blank" rel="noopener noreferrer">@Text("CONSULTAR SERVICIO", "ASK ABOUT THIS SERVICE", "CONSULTAR SERVIÇO") <span>↗</span></a>
                 </article>
                 <article class="product-card">
@@ -97,7 +97,7 @@
                         <div class="device-icon phone-icon" aria-hidden="true"><span>◉</span><i></i></div>
                         <span class="visual-caption">ANDROID / 02</span>
                     </a>
-                    <div class="product-info"><div><h3>MIRA CLEAN MÓVIL</h3><p>@Text("SERVICIO PARA CELULAR", "PHONE SERVICE", "SERVIÇO PARA CELULAR")</p></div><span class="product-price service-price">$8.000</span></div>
+                    <div class="product-info"><div><h3>MIRA CLEAN MÓVIL</h3><p>@Text("SERVICIO PARA CELULAR", "PHONE SERVICE", "SERVIÇO PARA CELULAR")</p></div><span class="product-price service-price">$8.000 <small>ARS</small></span></div>
                     <a class="service-cta" href='@ServiceWhatsAppUrl("Mira Clean Móvil", "Mira Clean Mobile", "Mira Clean Celular")' target="_blank" rel="noopener noreferrer">@Text("CONSULTAR SERVICIO", "ASK ABOUT THIS SERVICE", "CONSULTAR SERVIÇO") <span>↗</span></a>
                 </article>
                 <article class="product-card">
@@ -107,7 +107,7 @@
                         <div class="device-icon phone-icon" aria-hidden="true"><span>✦</span><i></i></div>
                         <span class="visual-caption">iOS / 03</span>
                     </a>
-                    <div class="product-info"><div><h3>MIRA + OPTI iOS</h3><p>@Text("SERVICIO PARA iPHONE", "iPHONE SERVICE", "SERVIÇO PARA iPHONE")</p></div><span class="product-price service-price">$13.000</span></div>
+                    <div class="product-info"><div><h3>MIRA + OPTI iOS</h3><p>@Text("SERVICIO PARA iPHONE", "iPHONE SERVICE", "SERVIÇO PARA iPHONE")</p></div><span class="product-price service-price">$13.000 <small>ARS</small></span></div>
                     <a class="service-cta" href='@ServiceWhatsAppUrl("Mira + Opti iOS", "Mira + Opti iOS", "Mira + Opti iOS")' target="_blank" rel="noopener noreferrer">@Text("CONSULTAR SERVICIO", "ASK ABOUT THIS SERVICE", "CONSULTAR SERVIÇO") <span>↗</span></a>
                 </article>
                 <article class="product-card">
@@ -117,10 +117,37 @@
                         <div class="device-icon phone-icon" aria-hidden="true"><span>◉</span><i></i></div>
                         <span class="visual-caption">iOS / 04</span>
                     </a>
-                    <div class="product-info"><div><h3>MIRA CLEAN SENS iOS</h3><p>@Text("SERVICIO PARA iPHONE", "iPHONE SERVICE", "SERVIÇO PARA iPHONE")</p></div><span class="product-price service-price">$15.000</span></div>
+                    <div class="product-info"><div><h3>MIRA CLEAN SENS iOS</h3><p>@Text("SERVICIO PARA iPHONE", "iPHONE SERVICE", "SERVIÇO PARA iPHONE")</p></div><span class="product-price service-price">$15.000 <small>ARS</small></span></div>
                     <a class="service-cta" href='@ServiceWhatsAppUrl("Mira Clean Sens iOS", "Mira Clean Sens iOS", "Mira Clean Sens iOS")' target="_blank" rel="noopener noreferrer">@Text("CONSULTAR SERVICIO", "ASK ABOUT THIS SERVICE", "CONSULTAR SERVIÇO") <span>↗</span></a>
                 </article>
             </div>
+            <section class="price-calculator" aria-labelledby="price-calculator-title">
+                <div class="price-calculator-copy">
+                    <p class="section-label"><span>ARS</span> — @Text("PRECIOS PARA LATINOAMÉRICA", "PRICES FOR LATIN AMERICA", "PREÇOS PARA A AMÉRICA LATINA")</p>
+                    <h3 id="price-calculator-title">@Text("Calculá en tu moneda", "Calculate in your currency", "Calcule na sua moeda")</h3>
+                    <p>@Text("Los precios de la tienda están expresados en pesos argentinos. Ingresá un monto y elegí una moneda para ver su conversión estimada al instante.", "Store prices are in Argentine pesos. Enter an amount and choose a currency to see an instant estimate.", "Os preços da loja estão em pesos argentinos. Digite um valor e escolha uma moeda para ver a conversão estimada na hora.")</p>
+                </div>
+                <div class="price-calculator-controls">
+                    <label class="price-calculator-field">
+                        <span>@Text("MONTO EN PESOS ARGENTINOS", "AMOUNT IN ARGENTINE PESOS", "VALOR EM PESOS ARGENTINOS")</span>
+                        <div class="price-input-wrap"><span>$</span><input type="number" min="0" step="100" @bind="amountArs" @bind:event="oninput" aria-label="@Text("Monto en pesos argentinos", "Amount in Argentine pesos", "Valor em pesos argentinos")" /></div>
+                    </label>
+                    <label class="price-calculator-field">
+                        <span>@Text("PAÍS O MONEDA", "COUNTRY OR CURRENCY", "PAÍS OU MOEDA")</span>
+                        <select @bind="selectedCurrency" aria-label="@Text("Elegir país o moneda", "Choose a country or currency", "Escolher país ou moeda")">
+                            @foreach (var currency in CurrencyOptions)
+                            {
+                                <option value="@currency.Code">@currency.Code — @Text(currency.SpanishName, currency.EnglishName, currency.PortugueseName)</option>
+                            }
+                        </select>
+                    </label>
+                    <div class="price-calculator-result" aria-live="polite">
+                        <span>@Text("PRECIO ESTIMADO", "ESTIMATED PRICE", "PREÇO ESTIMADO")</span>
+                        <strong>@(GetConvertedAmount() is decimal converted ? $"{selectedCurrency} {FormatCurrency(converted)}" : ratesLoaded ? Text("Cotización no disponible", "Rate unavailable", "Cotação indisponível") : Text("Cargando cotización…", "Loading exchange rate…", "Carregando cotação…"))</strong>
+                    </div>
+                </div>
+                <p class="price-calculator-note">@RateDescription <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a></p>
+            </section>
         </section>
 
         <section class="manifesto" id="nosotros">
@@ -203,7 +230,31 @@
 
 @code {
     private const string WhatsAppNumber = "5493813390541";
+    private static readonly CurrencyOption[] CurrencyOptions =
+    [
+        new("ARS", "Argentina", "Argentina", "Argentina"),
+        new("USD", "Estados Unidos / Ecuador / Panamá", "United States / Ecuador / Panama", "Estados Unidos / Equador / Panamá"),
+        new("BRL", "Brasil", "Brazil", "Brasil"),
+        new("MXN", "México", "Mexico", "México"),
+        new("CLP", "Chile", "Chile", "Chile"),
+        new("COP", "Colombia", "Colombia", "Colômbia"),
+        new("PEN", "Perú", "Peru", "Peru"),
+        new("UYU", "Uruguay", "Uruguay", "Uruguai"),
+        new("PYG", "Paraguay", "Paraguay", "Paraguai"),
+        new("BOB", "Bolivia", "Bolivia", "Bolívia"),
+        new("CRC", "Costa Rica", "Costa Rica", "Costa Rica"),
+        new("DOP", "República Dominicana", "Dominican Republic", "República Dominicana"),
+        new("GTQ", "Guatemala", "Guatemala", "Guatemala"),
+        new("HNL", "Honduras", "Honduras", "Honduras"),
+        new("NIO", "Nicaragua", "Nicaragua", "Nicarágua")
+    ];
     private string language = "es";
+    private string selectedCurrency = "USD";
+    private decimal amountArs = 7500m;
+    private Dictionary<string, decimal> exchangeRates = new(StringComparer.OrdinalIgnoreCase);
+    private string? rateLastUpdatedUtc;
+    private bool ratesAreStale;
+    private bool ratesLoaded;
     private ElementReference _loader;
     private ElementReference _audio;
     private IJSObjectReference? _module;
@@ -224,8 +275,61 @@
         await _module.InvokeVoidAsync("initialize", _loader, language);
         trackIndex = await _module.InvokeAsync<int>("selectRandomTrack", _audio);
         isPlaying = await _module.InvokeAsync<bool>("initializeAudio", _audio, volume);
+        try
+        {
+            var rates = await _module.InvokeAsync<System.Text.Json.JsonElement?>("getExchangeRates");
+            if (rates.HasValue && rates.Value.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                var snapshot = rates.Value;
+                if (snapshot.TryGetProperty("rates", out var rateValues) &&
+                    System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, decimal>>(rateValues.GetRawText()) is { } loadedRates)
+                {
+                    exchangeRates = loadedRates;
+                    rateLastUpdatedUtc = snapshot.TryGetProperty("lastUpdatedUtc", out var updated) ? updated.GetString() : null;
+                    ratesAreStale = snapshot.TryGetProperty("isStale", out var stale) && stale.GetBoolean();
+                }
+            }
+            ratesLoaded = true;
+        }
+        catch (JSException)
+        {
+            // The calculator remains available when the exchange-rate service is offline.
+            ratesLoaded = true;
+        }
         StateHasChanged();
     }
+
+    private decimal? GetConvertedAmount() =>
+        exchangeRates.TryGetValue(selectedCurrency, out var rate) ? amountArs * rate : null;
+
+    private string FormatCurrency(decimal amount)
+    {
+        var formatted = amount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture);
+        return language == "en"
+            ? formatted
+            : formatted.Replace(",", "\u0000").Replace(".", ",").Replace("\u0000", ".");
+    }
+
+    private string RateDescription
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(rateLastUpdatedUtc))
+            {
+                return Text("Cotización referencial; se actualiza a diario.", "Indicative rate; updated daily.", "Cotação de referência; atualizada diariamente.");
+            }
+
+            var updatedText = DateTimeOffset.TryParse(rateLastUpdatedUtc, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var updated)
+                ? updated.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                : rateLastUpdatedUtc;
+            var freshness = ratesAreStale
+                ? Text(" (última cotización guardada)", " (last saved rate)", " (última cotação salva)")
+                : string.Empty;
+            return $"{Text("Cotización de referencia actualizada", "Reference rate updated", "Cotação de referência atualizada")}: {updatedText}{freshness}. {Text("Conversión orientativa, sin impuestos ni cargos locales.", "Estimate only; local taxes and fees are not included.", "Estimativa; não inclui impostos nem taxas locais.")}";
+        }
+    }
+
+    private sealed record CurrencyOption(string Code, string SpanishName, string EnglishName, string PortugueseName);
 
     private string Text(string spanish, string english, string portuguese) => language switch
     {
