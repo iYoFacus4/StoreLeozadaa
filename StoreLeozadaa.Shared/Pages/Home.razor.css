@@ -1081,7 +1081,7 @@
 .whatsapp-group {
     position: relative;
     display: flex;
-    min-height: 132px;
+    min-height: 176px;
     align-items: center;
     gap: 19px;
     padding: 18px 20px;
@@ -1134,9 +1134,9 @@
 .whatsapp-group img {
     position: relative;
     z-index: 1;
-    width: 88px;
-    height: 88px;
-    flex: 0 0 88px;
+    width: 132px;
+    height: 132px;
+    flex: 0 0 132px;
     padding: 5px;
     background: white;
     border: 1px solid rgba(255, 125, 225, .76);
